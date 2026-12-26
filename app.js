@@ -16,9 +16,7 @@ if(user){$('#logout').onclick=async()=>{await client.auth.signOut();user=null;$(
 $('#saveConfig').onclick=()=>{
   let url=$('#url').value.trim();
   let key=$('#key').value.trim();
-
   if(!url||!key) return toast('Enter both Supabase values');
-
   try {
     if(!window.supabase) throw new Error('Supabase library not loaded');
     const testClient=window.supabase.createClient(url,key);
@@ -40,3 +38,4 @@ function booking(id){let v=vehicles.find(x=>x.id===id);modal(`<p class="eyebrow"
 $('#listVehicle').onclick=()=>{if(!client||!user)return login();modal(`<p class="eyebrow">PARTNER FLEET</p><h2>Submit your vehicle</h2><label class="field">Owner name<input id="owner" placeholder="Your name"></label><label class="field">Phone<input id="phone" placeholder="Mobile number"></label><label class="field">Vehicle type<select id="vtype"><option>Car</option><option>Bike</option></select></label><label class="field">Model<input id="model" placeholder="e.g. Swift VXI"></label><label class="field">Location in Erode district<input id="location" placeholder="Erode / Perundurai / Bhavani"></label><label class="field">Rental mode<select id="mode"><option>Self Drive</option><option>With Driver</option></select></label><label class="field">Daily rate (₹)<input id="rate" type="number" min="1"></label><label class="field">Photo URL (optional)<input id="photo" placeholder="Public image URL"></label><button class="primary" id="submitVehicle">Submit for approval</button><p class="hint">Partner listings remain hidden until admin approval.</p>`);$('#submitVehicle').onclick=async()=>{let row={owner_id:user.id,fleet_type:'partner',owner_name:$('#owner').value,phone:$('#phone').value,vehicle_type:$('#vtype').value,model:$('#model').value,location:$('#location').value,rental_mode:$('#mode').value,daily_rate:Number($('#rate').value),image_url:$('#photo').value||null,status:'pending'};if(!row.model||!row.location||!row.daily_rate)return toast('Fill model, location and daily rate');let {error}=await client.from('vehicles').insert(row);if(error)return toast(error.message);close();toast('Vehicle submitted for admin approval')}}
 $('#navBookings').onclick=()=>{if(!client||!user)return login();modal(`<p class="eyebrow">MY BOOKINGS</p><h2>Booking requests</h2><div id="myBookings" class="empty">Loading…</div>`);client.from('bookings').select('*,vehicles(model,vehicle_type)').eq('customer_id',user.id).order('created_at',{ascending:false}).then(({data,error})=>{$('#myBookings').innerHTML=error?'Could not load bookings':(data?.length?data.map(b=>`<p><b>${esc(b.vehicles?.model||'Vehicle')}</b><br><span class="hint">${esc(b.start_date)} • ${b.duration_days} day(s) • ${esc(b.status)}</span></p>`).join(''):'No bookings yet')})};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));connect();
+Ā
