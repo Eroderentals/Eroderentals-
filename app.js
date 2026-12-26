@@ -13,7 +13,25 @@ $('#typeTabs').onclick=e=>{let b=e.target.closest('button');if(!b)return;type=b.
 $('#searchBtn').onclick=render;$('#search').oninput=render;$('#refresh').onclick=loadVehicles;
 function login(){let c=saved();modal(`<p class="eyebrow">YOUR ACCOUNT</p><h2>${user?'Account':'Login or create account'}</h2>${user?`<p class="hint">Signed in as ${esc(user.email||user.phone||'user')}</p><button class="primary" id="logout">Sign out</button>`:`<label class="field">Email<input id="email" type="email" placeholder="you@example.com"></label><label class="field">Password<input id="password" type="password" placeholder="At least 6 characters"></label><button class="primary" id="signin">Sign in</button><button class="primary" id="signup" style="background:#e7efdc;color:#142b25">Create account</button><hr><p class="eyebrow">SUPABASE CONNECTION</p><label class="field">Project URL<input id="url" placeholder="https://your-project.supabase.co" value="${esc(c.url)}"></label><label class="field">Publishable / anon key<input id="key" placeholder="sb_publishable_... or anon key" value="${esc(c.key)}"></label><button class="primary" id="saveConfig">Save connection</button><p class="hint">Use only your Supabase Project URL and publishable/anon key. Never paste a service_role or secret key.</p>`}`);
 if(user){$('#logout').onclick=async()=>{await client.auth.signOut();user=null;$('#accountBtn').textContent='Login';close();toast('Signed out');loadVehicles()};return}
-$('#saveConfig').onclick=()=>{let url=$('#url').value.trim(),key=$('#key').value.trim();if(!url||!key)return toast('Enter both Supabase values');localStorage.setItem('er_url',url);localStorage.setItem('er_key',key);connect();close();toast('Supabase connection saved')};
+$('#saveConfig').onclick=()=>{
+  let url=$('#url').value.trim();
+  let key=$('#key').value.trim();
+
+  if(!url||!key) return toast('Enter both Supabase values');
+
+  try {
+    if(!window.supabase) throw new Error('Supabase library not loaded');
+    const testClient=window.supabase.createClient(url,key);
+    localStorage.setItem('er_url',url);
+    localStorage.setItem('er_key',key);
+    client=testClient;
+    toast('Supabase connection saved');
+    close();
+    connect();
+  } catch(e) {
+    toast('Connection error: '+e.message);
+  }
+};let url=$('#url').value.trim(),key=$('#key').value.trim();if(!url||!key)return toast('Enter both Supabase values');localStorage.setItem('er_url',url);localStorage.setItem('er_key',key);connect();close();toast('Supabase connection saved')};
 $('#signin').onclick=()=>auth('signInWithPassword');$('#signup').onclick=()=>auth('signUp');
 }
 async function auth(method){if(!client){toast('Save Supabase connection first');return}let email=$('#email').value,password=$('#password').value;if(!email||!password)return toast('Enter email and password');let {data,error}=await client.auth[method]({email,password});if(error)return toast(error.message);user=data.user;$('#accountBtn').textContent='Account';close();toast(method==='signUp'?'Check email to confirm account':'Signed in');}
